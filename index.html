@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de Instalaciones</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:#070b14;
+background-image:
+linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+background-size:40px 40px;
+color:white;
+padding:30px;
+}
+
+.container{
+max-width:1300px;
+margin:auto;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+}
+
+.logo h1{
+font-size:28px;
+}
+
+.logo p{
+font-size:12px;
+color:#7a7a7a;
+}
+
+.btn{
+background:#00d4aa;
+border:none;
+padding:12px 20px;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.stats{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+margin-bottom:20px;
+}
+
+.card{
+background:#0f1729;
+border:1px solid #1f2937;
+border-radius:14px;
+padding:20px;
+}
+
+.card span{
+font-size:12px;
+color:#7a7a7a;
+}
+
+.card h2{
+margin-top:10px;
+font-size:40px;
+}
+
+.filters{
+margin-bottom:20px;
+}
+
+.filters input{
+width:100%;
+padding:12px;
+background:#0f1729;
+border:1px solid #293548;
+border-radius:10px;
+color:white;
+}
+
+.table-box{
+background:#0f1729;
+border-radius:15px;
+overflow:hidden;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th{
+background:#141d31;
+padding:15px;
+text-align:left;
+color:#8893aa;
+}
+
+td{
+padding:15px;
+border-top:1px solid #1f2937;
+}
+
+.ticket{
+color:#00f0c4;
+font-weight:bold;
+}
+
+.tag{
+padding:4px 10px;
+border-radius:6px;
+font-size:12px;
+background:#003d33;
+color:#00f0c4;
+}
+
+.delete{
+cursor:pointer;
+color:#888;
+font-size:18px;
+}
+
+.delete:hover{
+color:red;
+}
+
+.modal{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.8);
+display:none;
+align-items:center;
+justify-content:center;
+}
+
+.modal-content{
+width:450px;
+background:#101827;
+padding:25px;
+border-radius:15px;
+}
+
+.modal-content h2{
+margin-bottom:20px;
+}
+
+.modal-content input,
+.modal-content textarea,
+.modal-content select{
+width:100%;
+padding:12px;
+margin-bottom:12px;
+background:#1a2238;
+border:1px solid #2d3958;
+border-radius:8px;
+color:white;
+}
+
+.actions{
+display:flex;
+justify-content:flex-end;
+gap:10px;
+margin-top:10px;
+}
+
+.cancel{
+background:#2a3245;
+color:white;
+}
+
+.save{
+background:#00d4aa;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<div class="logo">
+<h1>⚡ daviddhol</h1>
+<p>PANEL DE INSTALACIONES v1.0</p>
+</div>
+
+<button class="btn" onclick="openModal()">
++ Nuevo Registro
+</button>
+</div>
+
+<div class="stats">
+<div class="card">
+<span>TOTAL USUARIOS</span>
+<h2 id="totalUsuarios">0</h2>
+</div>
+
+<div class="card">
+<span>TOTAL SERVICIOS</span>
+<h2 id="totalServicios">0</h2>
+</div>
+</div>
+
+<div class="filters">
+<input type="text" id="buscar" placeholder="Buscar usuario..." onkeyup="render()">
+</div>
+
+<div class="table-box">
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Usuario</th>
+<th>Ticket</th>
+<th>Fecha</th>
+<th>Plataforma</th>
+<th>Servicio</th>
+<th>Notas</th>
+<th></th>
+</tr>
+</thead>
+
+<tbody id="tabla"></tbody>
+</table>
+</div>
+
+</div>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+
+<h2>Nuevo Registro</h2>
+
+<input id="usuario" placeholder="Usuario">
+
+<input id="ticket" placeholder="Ticket">
+
+<input id="fecha" type="date">
+
+<input id="plataforma" placeholder="Plataforma">
+
+<select id="servicio">
+<option>Imperium</option>
+<option>Arc Raiders</option>
+<option>Spoofer</option>
+<option>Rainbow Six</option>
+<option>Otro</option>
+</select>
+
+<textarea id="notas" placeholder="Notas"></textarea>
+
+<div class="actions">
+<button class="btn cancel" onclick="closeModal()">
+Cancelar
+</button>
+
+<button class="btn save" onclick="guardarRegistro()">
+Guardar
+</button>
+</div>
+
+</div>
+</div>
+
+<script>
+
+let registros =
+JSON.parse(localStorage.getItem("registros")) || [];
+
+function save(){
+localStorage.setItem(
+"registros",
+JSON.stringify(registros)
+);
+}
+
+function openModal(){
+document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+function guardarRegistro(){
+
+if(!usuario.value.trim()) return;
+
+const nuevo = {
+usuario: usuario.value,
+ticket: ticket.value,
+fecha: fecha.value,
+plataforma: plataforma.value,
+servicio: servicio.value,
+notas: notas.value
+};
+
+registros.push(nuevo);
+
+save();
+render();
+
+usuario.value="";
+ticket.value="";
+fecha.value="";
+plataforma.value="";
+notas.value="";
+
+closeModal();
+}
+
+function eliminar(i){
+
+if(confirm("¿Eliminar registro?")){
+
+registros.splice(i,1);
+
+save();
+render();
+}
+}
+
+function render(){
+
+let filtro =
+document.getElementById("buscar")
+.value.toLowerCase();
+
+let html="";
+
+registros.forEach((r,i)=>{
+
+if(
+!r.usuario.toLowerCase()
+.includes(filtro)
+) return;
+
+html += `
+<tr>
+<td>${i+1}</td>
+<td>${r.usuario}</td>
+<td class="ticket">${r.ticket}</td>
+<td>${r.fecha || "-"}</td>
+<td>${r.plataforma}</td>
+<td><span class="tag">${r.servicio}</span></td>
+<td>${r.notas}</td>
+<td>
+<span class="delete"
+onclick="eliminar(${i})">
+✕
+</span>
+</td>
+</tr>
+`;
+});
+
+tabla.innerHTML = html;
+
+totalUsuarios.innerText =
+registros.length;
+
+let servicios =
+new Set(registros.map(r => r.servicio));
+
+totalServicios.innerText =
+servicios.size;
+}
+
+render();
+
+</script>
+
+</body>
+</html>
